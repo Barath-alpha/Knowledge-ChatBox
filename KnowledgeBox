@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>✨ KidSmart AI —Knowledge Chat</title>
+  <meta name="description" content="A colorful, kid‑friendly AI chat that answers using Wikipedia, with skill tips, recommendations, clock, and moving animations."/>
+  <style>
+    :root { 
+      --bg1: #a78bfa; 
+      --bg2: #60a5fa;
+      --bg3: #34d399; 
+      --bg4: #fbbf24;
+      --bg5: #f472b6; 
+      --card: rgba(255,255,255,0.16);
+      --card-strong: rgba(255,255,255,0.22);
+      --border: rgba(255,255,255,0.35);
+      --text: #0b1221;
+      --text-soft: #2b3853;
+      --white: #ffffffff;
+      --shadow: 0 10px 30px rgba(33, 35, 38, 0.25);
+      --radius: 20px;
+      --glass: blur(8px) saturate(120%);
+      --accent: #22c55e;
+      --accent-2: #ef4444;
+      --glow: 0 0 0 rgba(255,255,255,0.0);
+      --anim: 36s; 
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: linear-gradient(120deg, var(--bg1), var(--bg2), var(--bg3), var(--bg4), var(--bg5));
+      background-size: 300% 300%;
+      animation: bgMove var(--anim) ease infinite;
+      overflow: hidden;
+    }
+
+    @keyframes bgMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .blob {
+      position: absolute; inset: auto; z-index: 0;
+      width: 42vmin; height: 42vmin; border-radius: 50%;
+      filter: blur(50px) saturate(140%);
+      opacity: 0.35; pointer-events: none;
+      animation: float 20s ease-in-out infinite;
+    }
+    .blob.b1 { background: #ffffff; top: -10vmin; left: -10vmin; animation-delay: 0s; }
+    .blob.b2 { background: #ffffff; bottom: -8vmin; right: -8vmin; animation-delay: 5s; }
+    .blob.b3 { background: #ffffff; top: 50%; left: 70%; width: 30vmin; height: 30vmin; animation-delay: 10s; }
+    @keyframes float { 0%,100%{ transform: translateY(-10px)} 50%{ transform: translateY(10px)} }
+
+    .wrap {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr 320px;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "nav nav nav"
+        "left main right"
+        "footer footer footer";
+      height: 100dvh; width: 100vw;
+      gap: 14px; padding: 14px;
+    }
+
+    .nav {
+      grid-area: nav;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--card);
+      backdrop-filter: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.3px;
+    }
+    .brand-emoji { font-size: 26px; }
+    .brand span { font-size: 18px; }
+    .clock {
+      font-variant-numeric: tabular-nums;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0.2));
+      backdrop-filter: var(--glass);
+      box-shadow: inset 0 0 16px rgba(255,255,255,0.25);
+    }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+    .toggle { cursor: pointer; user-select: none; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); }
+
+    .left {
+      grid-area: left;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: var(--glass);
+      box-shadow: var(--shadow);
+      padding: 12px; overflow: auto; min-width: 260px;
+    }
+    .section-title { font-size: 16px; font-weight: 800; margin: 4px 0 10px; display:flex; align-items:center; gap:8px; }
+    .industry {
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 10px; margin-bottom: 10px;
+      transition: transform .2s;
+    }
+    .industry:hover { transform: translateY(-2px); }
+    .pill { display:inline-block; padding: 4px 10px; border-radius: 999px; border:1px solid var(--border); background: rgba(255,255,255,0.55); margin: 2px 4px 0 0; font-size: 12px; }
+
+    .main {
+      grid-area: main; display: grid; grid-template-rows: auto 1fr auto; gap: 10px;
+    }
+    .recommend {
+      display:flex; gap:6px; overflow:auto; padding: 8px; border-radius: var(--radius);
+      background: var(--card); border: 1px solid var(--border); backdrop-filter: var(--glass);
+    }
+    .chip { flex: 0 0 auto; padding: 8px 12px; border-radius: 999px; border:1px solid var(--border); background: rgba(255,255,255,0.7); cursor: pointer; font-weight:700; }
+    .chip:hover{ transform: translateY(-1px); }
+
+    .chat {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: var(--glass);
+      box-shadow: var(--shadow);
+      padding: 12px; overflow: hidden; min-height: 300px;
+    }
+    .messages { list-style: none; margin: 0; padding: 0; max-height: calc(100% - 90px); overflow-y: auto; display:flex; flex-direction:column; gap:10px; }
+    .msg {
+      max-width: 80%; padding: 12px 14px; border-radius: 16px; border:1px solid var(--border);
+      background: rgba(255,255,255,0.9);
+      box-shadow: 0 6px 12px rgba(15,23,42,0.12);
+      line-height: 1.4;
+      white-space: pre-wrap; word-wrap: break-word;
+    }
+    .msg.user { align-self: flex-end; background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.65)); }
+    .msg.bot {
+      align-self: flex-start;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.7));
+      border-left: 6px solid var(--accent);
+    }
+    .source { font-size: 12px; opacity: 0.8; margin-top: 6px; }
+    .typing { display: inline-flex; gap: 4px; align-items: center; }
+    .dot { width: 6px; height: 6px; background: #94a3b8; border-radius: 50%; animation: blink 1s infinite; }
+    .dot:nth-child(2){ animation-delay: .2s } .dot:nth-child(3){ animation-delay: .4s }
+    @keyframes blink { 0%, 80%, 100% { opacity: .2 } 40% { opacity: 1 } }
+
+    .composer { display:flex; gap: 8px; }
+    .input {
+      flex: 1; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.85);
+    }
+    .btn {
+      padding: 12px 14px; border-radius: 14px; border:1px solid var(--border); background: linear-gradient(90deg, #22c55e, #3b82f6); color: #fff; font-weight:800; cursor:pointer;
+      box-shadow: var(--shadow); transition: transform .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.secondary { background: linear-gradient(90deg, #f97316, #ef4444); }
+
+    .right {
+      grid-area: right;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: var(--glass);
+      box-shadow: var(--shadow);
+      padding: 12px; overflow: auto; min-width: 260px;
+    }
+    .rec-list { display: grid; gap: 8px; }
+    .rec-item { display:flex; gap:10px; align-items: center; background: var(--card-strong); border: 1px solid var(--border); border-radius:16px; padding: 8px; cursor: pointer; }
+    .rec-thumb { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.7); flex: 0 0 auto; display:grid; place-items:center; font-size: 18px; }
+    .rec-item:hover { transform: translateY(-2px); }
+
+    .footer {
+      grid-area: footer; text-align: center; font-size: 12px; opacity: 0.9;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; backdrop-filter: var(--glass);
+    }
+
+    @media (max-width: 1100px) {
+      .wrap { grid-template-columns: 1fr; grid-template-areas: "nav" "main" "left" "right" "footer"; height: auto; overflow: auto; }
+      .left, .right { min-height: 280px; }
+      body { overflow: auto; }
+    }
+
+    .reduce-motion * { animation: none !important; transition: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <div class="wrap" id="app">
+    <div class="nav">
+      <div class="brand"><span class="brand-emoji">🧠💡</span><span>KidSmart AI — Knowledge Chat</span></div>
+      <div class="nav-right">
+        <div class="toggle" id="voiceToggle" title="Speak answers">🔊 Voice: Off</div>
+        <div class="toggle" id="motionToggle" title="Reduce motion for low-power or sensitive users">🎛️ Motion: On</div>
+        <div class="clock" id="clock">--:--:--</div>
+      </div>
+    </div>
+
+    <aside class="left" id="planner">
+      <div class="section-title">🧭 Career Planner — Your Future Map</div>
+      <div id="industries"></div>
+    </aside>
+
+    <main class="main">
+      <div class="recommend" id="chips">
+      </div>
+      <section class="chat">
+        <ul class="messages" id="messages"></ul>
+        <div class="composer">
+          <input id="text" class="input" placeholder="Ask me anything! Try: 'What is Cloud Computing?' or 'Who is APJ Abdul Kalam?'" />
+          <button class="btn" id="send">Send</button>
+          <button class="btn secondary" id="clear">Clear</button>
+        </div>
+      </section>
+    </main> 
+
+    <aside class="right">
+      <div class="section-title">🧩 Recommended Topics</div>
+      <div class="rec-list" id="recs"></div>
+    </aside>
+
+    <footer class="footer">Answers are fetched live . Please verify important facts with the source.
+    </footer>
+  </div>
+
+  <script>
+    const $ = (sel, p = document) => p.querySelector(sel);
+    const $$ = (sel, p = document) => Array.from(p.querySelectorAll(sel));
+
+    function nowStr() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function setClock() { $('#clock').textContent = new Date().toLocaleString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+    setInterval(setClock, 1000); setClock();
+
+    const state = {
+      voice: false,
+      reduceMotion: false,
+      lastTitle: null,
+    };
+
+    const SKILLS = {
+      'analytical & critical thinking': `Analytical & Critical Thinking:\nThe ability to assess situations, analyze information, and make informed decisions is essential for complex problem-solving and innovation.`,
+      'creativity & innovation': `Creativity & Innovation:\nGenerating new ideas and approaching challenges from novel perspectives is increasingly valued.`,
+      'complex problem-solving': `Complex Problem-Solving:\nDevising effective solutions to intricate problems is a key skill for various roles.`,
+      'digital literacy': `Digital Literacy:\nProficiency in using digital tools, platforms, and technologies is a fundamental requirement for most modern jobs.`,
+      'technology design & programming': `Technology Design & Programming:\nFor many fields, skills in technology design, monitoring, and even programming will be in demand.`,
+      'data analysis': `Data Analysis:\nThe ability to interpret and understand data helps in making data-driven decisions and optimizing processes.`,
+      'communication': `Communication:\nStrong verbal and written communication allows for clear articulation of ideas and effective collaboration with diverse teams.`,
+      'emotional intelligence': `Emotional Intelligence:\nUnderstanding and managing one's own emotions, and recognizing and empathizing with others, is key to building strong interpersonal relationships and resolving conflicts.`,
+      'leadership & social influence': `Leadership & Social Influence:\nDeveloping the ability to inspire, guide, and influence teams is crucial for professional growth.`,
+      'teamwork': `Teamwork:\nThe ability to collaborate effectively with others to achieve common goals is a fundamental aspect of most workplaces.`,
+      'adaptability & flexibility': `Adaptability & Flexibility:\nThe capacity to adjust to changing environments, new technologies, and unexpected challenges is essential for career longevity.`,
+      'resilience & stress tolerance': `Resilience & Stress Tolerance:\nThe ability to manage pressure, bounce back from setbacks, and maintain focus during stressful situations is a vital trait.`,
+      'curiosity & lifelong learning': `Curiosity & Lifelong Learning:\nA proactive approach to acquiring new knowledge and skills is crucial in a rapidly evolving job market.`,
+      'time management & self-management': `Time Management & Self-Management:\nSkills in planning, organizing, and managing one's own time effectively enhance productivity and efficiency.`,
+    };
+
+    const QUICK_CHIPS = [
+      'Artificial Intelligence', 'Data Analytics', 'Cloud Computing',
+      'Analytical & Critical Thinking', 'Creativity & Innovation', 'Complex Problem-Solving',
+      'Digital Literacy', 'Technology Design & Programming', 'Data Analysis',
+      'Communication', 'Emotional Intelligence', 'Leadership & Social Influence', 'Teamwork',
+      'Adaptability & Flexibility', 'Resilience & Stress Tolerance', 'Curiosity & Lifelong Learning', 'Time Management & Self-Management'
+    ];
+
+    const CAREER = [
+      { name: '🧪 Healthcare & Bio', roles: ['Doctor', 'Biotech Analyst', 'Health Data Scientist', 'Medical AI Specialist'], skills: ['AI basics', 'Data Analytics', 'Ethics', 'Communication', 'Teamwork'] },
+      { name: '💻 Technology', roles: ['Software Dev', 'Cloud Engineer', 'AI/ML Engineer', 'Cybersecurity Analyst'], skills: ['Programming', 'Cloud', 'AI/ML', 'Problem-Solving', 'Lifelong Learning'] },
+      { name: '💸 Finance & FinTech', roles: ['Data Analyst', 'Risk Modeler', 'Quant', 'Blockchain Dev'], skills: ['Statistics', 'Data Analysis', 'Programming', 'Decision-Making', 'Communication'] },
+      { name: '🏭 Manufacturing', roles: ['Automation Engineer', 'Industrial IoT Analyst', 'Robotics Tech'], skills: ['Digital Literacy', 'Problem-Solving', 'Teamwork', 'Adaptability'] },
+      { name: '⚡ Energy & Environment', roles: ['Sustainability Analyst', 'Energy Data Modeler', 'Grid AI Ops'], skills: ['Data Analytics', 'Critical Thinking', 'Communication', 'Innovation'] },
+      { name: '🎓 Education', roles: ['EdTech Developer', 'Instructional Designer', 'Learning Data Analyst'], skills: ['Communication', 'Design Thinking', 'Data Literacy', 'Creativity'] },
+      { name: '🚜 Agriculture', roles: ['AgriTech Engineer', 'Precision Farming Analyst', 'Supply Chain Data Analyst'], skills: ['IoT Basics', 'Data Analysis', 'Problem-Solving', 'Adaptability'] },
+      { name: '🛰️ Aerospace & Space', roles: ['Aerospace Analyst', 'Guidance Systems Engineer', 'Simulation Developer'], skills: ['Programming', 'Math', 'Teamwork', 'Resilience'] },
+      { name: '🛍️ Retail & E‑commerce', roles: ['Product Analyst', 'Recommendation Systems', 'Growth Analyst'], skills: ['Data Analytics', 'Cloud', 'Communication', 'Creativity'] },
+      { name: '🚗 Transport & Mobility', roles: ['Autonomous Systems', 'Logistics Analyst', 'EV Systems Engineer'], skills: ['AI/ML', 'Optimization', 'Teamwork', 'Adaptability'] },
+      { name: '🏛️ Public Sector', roles: ['Policy Analyst', 'Civic Data Scientist', 'Cybersecurity'], skills: ['Data Literacy', 'Communication', 'Leadership', 'Ethics'] },
+      { name: '🎮 Media & Entertainment', roles: ['Game Dev', 'AR/VR Designer', 'Content Data Analyst'], skills: ['Programming', 'Creativity', 'Communication', 'Design Thinking'] },
+    ];
+
+    function renderChips() {
+      const box = $('#chips');
+      box.innerHTML = '';
+      QUICK_CHIPS.forEach(txt => {
+        const el = document.createElement('button');
+        el.className = 'chip';
+        el.textContent = txt;
+        el.addEventListener('click', () => ask(txt));
+        box.appendChild(el);
+      });
+    }
+
+    function renderPlanner() {
+      const box = $('#industries');
+      box.innerHTML = '';
+      CAREER.forEach(ind => {
+        const c = document.createElement('div');
+        c.className = 'industry';
+        const roles = ind.roles.map(r => `<span class="pill">${r}</span>`).join('');
+        const skills = ind.skills.map(s => `<span class="pill">${s}</span>`).join('');
+        c.innerHTML = `<div class="section-title">${ind.name}</div>
+          <div><strong>👉 Roles:</strong><br>${roles}</div>
+          <div style="margin-top:6px"><strong>🧰 Skills:</strong><br>${skills}</div>`;
+        box.appendChild(c);
+      });
+    }
+
+    function addMessage(text, who = 'bot', withSource = null) {
+      const li = document.createElement('li');
+      li.className = `msg ${who}`;
+      const p = document.createElement('div');
+      p.textContent = text;
+      li.appendChild(p);
+      if (withSource) {
+        const s = document.createElement('div');
+        s.className = 'source';
+        s.innerHTML = `Source: <a href="${withSource}" target="_blank" rel="noopener">Wikipedia</a>`;
+        li.appendChild(s);
+      }
+      $('#messages').appendChild(li);
+      $('#messages').scrollTop = $('#messages').scrollHeight;
+      if (who === 'bot' && state.voice) speak(text);
+      return li;
+    }
+
+    function addTyping() {
+      const li = document.createElement('li');
+      li.className = 'msg bot';
+      const t = document.createElement('div');
+      t.className = 'typing';
+      t.innerHTML = `<span class="dot"></span><span class="dot"></span><span class="dot"></span>`;
+      li.appendChild(t);
+      $('#messages').appendChild(li);
+      $('#messages').scrollTop = $('#messages').scrollHeight;
+      return li;
+    }
+
+    function typeWriter(el, text, speed=12) {
+      el.textContent = '';
+      let i = 0;
+      return new Promise(resolve => {
+        const id = setInterval(() => {
+          el.textContent += text.charAt(i++);
+          if (i >= text.length) { clearInterval(id); resolve(); }
+        }, 1000/ speed);
+      });
+    }
+
+    function speak(text) {
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-IN';
+        u.rate = 1.0; u.pitch = 1.0;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      } catch (e) { /* ignore */ }
+    }
+
+    async function wikiSearchTitle(query) {
+      const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Search failed');
+      const data = await res.json();
+      const hit = data?.query?.search?.[0];
+      return hit ? hit.title : null;
+    }
+
+    async function wikiSummaryByTitle(title) {
+      const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Summary failed');
+      return await res.json();
+    }
+
+    async function wikiRelated(title) {
+      try {
+        const url = `https://en.wikipedia.org/api/rest_v1/page/related/${encodeURIComponent(title)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Related failed');
+        const data = await res.json();
+        const pages = (data?.pages || []).slice(0, 6).map(p => ({
+          title: p.title,
+          description: p.description || '',
+          url: p?.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title)}`,
+          emoji: '📘'
+        }));
+        return pages;
+      } catch (e) {
+        const url = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(title)}&limit=6&namespace=0&format=json&origin=*`;
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return (data?.[1] || []).map((t, i) => ({ title: t, description: data?.[2]?.[i] || '', url: data?.[3]?.[i], emoji: '📘' }));
+      }
+    }
+
+    function renderRecs(items) {
+      const box = $('#recs');
+      box.innerHTML = '';
+      items.forEach(it => {
+        const row = document.createElement('div');
+        row.className = 'rec-item';
+        row.innerHTML = `<div class="rec-thumb">${it.emoji || '📘'}</div><div><div style="font-weight:800">${it.title}</div><div style="font-size:12px; opacity:.8">${it.description || ''}</div></div>`;
+        row.addEventListener('click', () => {
+          ask(it.title);
+        });
+        box.appendChild(row);
+      });
+    }
+
+    async function ask(raw) {
+      const text = String(raw || '').trim();
+      if (!text) return;
+      $('#text').value = '';
+
+      addMessage(text, 'user');
+      const typing = addTyping();
+
+      const key = Object.keys(SKILLS).find(k => text.toLowerCase().includes(k));
+      if (key) {
+        const msg = SKILLS[key];
+        const container = typing.querySelector('.typing');
+        const p = document.createElement('div');
+        await typeWriter(p, msg, 25);
+        typing.replaceWith(p);
+        state.lastTitle = key;
+        const recs = await wikiRelated(key).catch(() => []);
+        renderRecs(recs);
+        return;
+      }
+
+      try {
+        const title = await wikiSearchTitle(text);
+        if (!title) throw new Error('No results');
+        const sum = await wikiSummaryByTitle(title);
+        state.lastTitle = sum.title || title;
+        const extract = sum.extract || 'No summary available.';
+        const link = sum?.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(state.lastTitle)}`;
+
+        const container = typing.querySelector('.typing');
+        const p = document.createElement('div');
+        await typeWriter(p, extract, 32);
+        typing.replaceWith(p);
+
+        const s = document.createElement('div'); s.className = 'source';
+        s.innerHTML = `Source: <a href="${link}" target="_blank" rel="noopener">Wikipedia — ${state.lastTitle}</a>`;
+        typing.appendChild(s);
+
+        const recs = await wikiRelated(state.lastTitle).catch(() => []);
+        renderRecs(recs);
+        if (state.voice) speak(extract);
+      } catch (e) {
+        typing.remove();
+        addMessage("I couldn't find that. Try another question or a simpler phrase!", 'bot');
+      }
+    }
+
+    $('#send').addEventListener('click', () => ask($('#text').value));
+    $('#text').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask($('#text').value); }
+    });
+    $('#clear').addEventListener('click', () => { $('#messages').innerHTML = ''; addWelcome(); });
+    $('#voiceToggle').addEventListener('click', () => {
+      state.voice = !state.voice; $('#voiceToggle').textContent = `🔊 Voice: ${state.voice ? 'On' : 'Off'}`;
+      if (!state.voice) window.speechSynthesis.cancel();
+    });
+    $('#motionToggle').addEventListener('click', () => {
+      state.reduceMotion = !state.reduceMotion;
+      document.body.classList.toggle('reduce-motion', state.reduceMotion);
+      $('#motionToggle').textContent = `🎛️ Motion: ${state.reduceMotion ? 'Off' : 'On'}`;
+    });
+
+    function addWelcome() {
+      const hello = `Hi! I am your colorful AI helper.`;
+      addMessage(hello, 'bot');
+    }
+
+    renderChips();
+    renderPlanner();
+    addWelcome();
+  </script>
+</body>
+</html>
